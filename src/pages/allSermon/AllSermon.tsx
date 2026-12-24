@@ -15,148 +15,242 @@ import { DatasIsaLoading } from "../isLoading/DataIsLoading";
 import { PiFileAudio } from "react-icons/pi";
 import { toast } from "react-toastify";
 
-
 const AllSermon = () => {
 
-    const [audio, setAudio] = useState<iAudio[]>([]);
-    const [loading, setLoading] = useState(false);
-    // const [currentAudio, setCurrentAudio] = useState<iAudio | null>(null);
-    // const [audioElement, setAudioElement] = useState<HTMLAudioElement | null>(null);
-    // const [isPlaying, setIsPlaying] = useState(false);
+  const [audio, setAudio] = useState<iAudio[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
-    // get all audios
-    useEffect(() => {
-        async function fetchAudios() {
-            setLoading(true)
-            try {
-                const response = await axios.get(`${url}/audio/allaudios`);
-                setAudio(response.data.data);
-            } catch (error) {
-                console.error("Error getting audios:", error);
-            }
-            
-        setLoading(false)
+  // get all audios
+  useEffect(() => {
+    async function fetchAudios() {
+      setLoading(true)
+      try {
+        const response = await axios.get(`${url}/audio/allaudios`);
+        // Safely fall back to an empty array if the API shape changes
+        setAudio(response.data?.data ?? []);
+      } catch (error) {
+        console.error("Error getting audios:", error);
+        setAudio([]);
+      }
+      setLoading(false)
+    }
+    fetchAudios();
+  }, []);
+
+  // download one audio
+  const downloadAudio = async (audioId: string, title: string, author: string) => {
+    try {
+      toast.success("Downloading...")
+      setDownloadingId(audioId)
+
+      const response = await axios.get(`${url}/audio/getoneaudio/${audioId}`, {
+        responseType: 'blob',
+      });
+      const audioData = response.data;
+      const filenameHeader = response.headers['content-disposition'];
+      let filename = `${title} - ${author}.mp3`;
+
+      if (filenameHeader) {
+        const filenameMatch = filenameHeader.match(/filename="(.+)"/);
+        if (filenameMatch) {
+          filename = filenameMatch[1];
         }
-        fetchAudios();
-    }, []);
+      }
 
+      const blob = new Blob([audioData], { type: 'audio/mpeg' });
+      const urll = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = urll;
+      link.download = filename;
+      link.click();
 
-    // download one audio
-    const downloadAudio = async (audioId: string, title: string, author: string) => {
-        try {
-            toast.success("Downloading...")
+      toast.success("Download successful")
+    } catch (error) {
+      console.error('Error downloading audio:', error);
+      toast.error("Error while Downloading. Please, try again")
+    } finally {
+      setDownloadingId(null)
+    }
+  };
 
-            const response = await axios.get(`${url}/audio/getoneaudio/${audioId}`, {
-                responseType: 'blob',
-            });
-            const audioData = response.data;
-            const filenameHeader = response.headers['content-disposition'];
-            let filename = `${title} - ${author}.mp3`; // Default filename
-    
-            if (filenameHeader) {
-                const filenameMatch = filenameHeader.match(/filename="(.+)"/);
-                if (filenameMatch) {
-                    filename = filenameMatch[1];
-                }
-            }
-    
-            const blob = new Blob([audioData], { type: 'audio/mpeg' });
-            const urll = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = urll;
-            link.download = filename;
-            link.click();
-
-            toast.success("Download successful")
-        } catch (error) {
-            console.error('Error downloading audio:', error);
-            toast.error("Error while MdDownloading. Please, try again")
-        }
-    };
-
-
-
+  // Guarantee an array even if state was somehow set to undefined
+  const audios = Array.isArray(audio) ? audio : [];
 
   return (
-    <div className="w-full py-[30px] bg-white flex flex-col items-center">
-        <div className="w-full h-[60vh] bg-black text-white bg-hero-bg bg-center bg-cover relative flex items-end justify-center pb-[30px]">
-            <div className="absolute bg-black w-full h-full top-0 left-0 opacity-75"></div>
+    <section className="w-full bg-[#f6fafd] flex flex-col items-center font-pop">
 
-            {audio && audio.slice(0, 1).map((aud) => (
-            <div key={aud?._id} className="z-20 w-[90%] flex flex-col items-center gap-4 justify-end md:items-start">
-                <h6 className="font-bold text-[22px] flex items-center gap-2 md:text-[30px] lg:text-[40px]">
-                    <PiFileAudio />
-                    { loading ? (<div className="w-full flex justify-center items-center"><DatasIsaLoading /></div>) :
-                    <span>{aud?.title}</span>
-                    }
-                </h6>
-                <h6 className="text-[18px] flex items-center gap-2 border-b-[1px] border-b-white px-2 pb-1 md:text-[23px] lg:text-[26px] text-center md:text-left">
-                    <IoIosPerson />
-                    { loading ? (<div><DatasIsaLoading /></div>) :
-                    <span>{aud?.author}</span>
-                    }
-                </h6>
+      {/* ── Featured latest sermon hero ── */}
+      <div className="w-full min-h-[70vh] md:min-h-[65vh] bg-black text-white bg-hero-bg bg-center bg-cover relative flex items-end justify-center pb-10 md:pb-14">
+        {/* Layered overlay for legibility */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/30" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.35)_100%)]" />
 
-                <div className="flex flex-col items-center gap-4 md:flex-row md:justify-between w-full">
-                    <h6 className="flex items-center text-[14px] gap-2 md:text-[17px] lg:text-[19px] text-[#d5ebf6]"><span><IoLocationOutline /></span>Grace Access Church</h6>
+        {audios.slice(0, 1).map((aud) => (
+          <div key={aud?._id} className="relative z-10 w-[90%] max-w-6xl flex flex-col items-center md:items-start gap-5">
 
-                    <div className="flex items-center gap-4">
+            {/* Eyebrow */}
+            <span className="text-[11px] md:text-[12px] font-bold tracking-[3px] uppercase text-[#23a1db] bg-[#23a1db]/10 border border-[#23a1db]/30 rounded-full px-4 py-1.5 backdrop-blur-sm">
+              Latest Message
+            </span>
 
-                        <button className="h-[40px] md:h-[60px] lg:h-[70px] md:w-[170px] lg:w-[190px] md:text-[20px] flex items-center gap-2 text-center text-[#00a4f2] hover:bg-[#00a4f2] hover:text-white hover:border-none transition-all duration-300 ease-in-out"  onClick={() => downloadAudio(aud?._id, aud?.title, aud?.author)}>
-                            <span><IoCloudDownloadOutline /></span>Download
-                        </button>
+            {/* Title */}
+            <h1 className="font-bold text-[24px] md:text-[34px] lg:text-[44px] leading-tight flex items-center gap-3 text-center md:text-left">
+              <span className="text-[#23a1db] shrink-0"><PiFileAudio /></span>
+              {loading ? (
+                <span className="w-full flex justify-center"><DatasIsaLoading /></span>
+              ) : (
+                <span>{aud?.title}</span>
+              )}
+            </h1>
 
-                        {/* <div className="bg-whit text-[#00a4f2 text-white rounded-full text-center flex items-center justify-center text-[40px] md:text-[55px] lg:text-[70px] h-[40px w-[40px animate-pulse transition-all duration-300 ease-in-out hover:text-[#00a4f2] cursor-pointer" onClick={handlePlayPause}>
-                             { currentAudio && currentAudio?._id === aud._id && isPlaying ? <FaPause /> : <FaPlay />}
-                        </div> */}
-                    </div>
+            {/* Author */}
+            <h2 className="text-[16px] md:text-[20px] lg:text-[22px] flex items-center gap-2 text-[#d5ebf6] border-b border-white/25 px-2 pb-1.5">
+              <IoIosPerson />
+              {loading ? (
+                <span><DatasIsaLoading /></span>
+              ) : (
+                <span>{aud?.author}</span>
+              )}
+            </h2>
+
+            {/* Location + download row */}
+            <div className="flex flex-col items-center gap-4 md:flex-row md:justify-between w-full mt-2">
+              <h6 className="flex items-center text-[13px] md:text-[16px] gap-2 text-[#b9d8ea]">
+                <span className="text-[#23a1db]"><IoLocationOutline /></span>
+                Grace Access Church
+              </h6>
+
+              <button
+                onClick={() => downloadAudio(aud?._id, aud?.title, aud?.author)}
+                disabled={downloadingId === aud?._id}
+                className="group flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#23a1db] text-white font-semibold text-[14px] md:text-[16px] shadow-[0_8px_26px_rgba(35,161,219,0.4)] transition-all duration-300 hover:bg-white hover:text-[#063e60] hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 disabled:cursor-wait"
+              >
+                <span className="text-[18px] transition-transform duration-300 group-hover:translate-y-0.5">
+                  <IoCloudDownloadOutline />
+                </span>
+                Download
+              </button>
+            </div>
+
+            {/* (commented-out audio player omitted — preserve yours if needed) */}
+          </div>
+        ))}
+      </div>
+
+      {/* ── All sermons list + schedule card ── */}
+      <div className="w-[90%] max-w-6xl py-12 md:py-16 flex flex-col lg:flex-row gap-10 relative">
+
+        {/* List */}
+        <div className="w-full lg:w-[68%]">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <p className="text-[#23a1db] font-bold tracking-[3px] text-[11px] md:text-[12px] uppercase mb-1">
+                Archive
+              </p>
+              <h3 className="text-[#063e60] text-[22px] md:text-[28px] font-bold">
+                All Messages
+              </h3>
+            </div>
+            <span className="text-[12px] text-[#5a7a8c] font-medium">
+              {audios.length > 1 ? `${audios.length - 1} messages` : ""}
+            </span>
+          </div>
+
+          {loading ? (
+            <div className="w-full flex justify-center items-center py-10">
+              <DatasIsaLoading />
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {audios.slice(1).map((aud, index) => (
+                <div
+                  key={aud?._id}
+                  className="group w-full flex items-center gap-3 bg-white rounded-xl shadow-[0_4px_20px_rgba(6,62,96,0.06)] border border-[#063e60]/5 p-3 transition-all duration-300 hover:shadow-[0_8px_28px_rgba(35,161,219,0.18)] hover:-translate-y-0.5"
+                >
+                  {/* Music icon tile */}
+                  <div className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg bg-gradient-to-br from-[#23a1db] to-[#063e60] text-white text-[16px] shadow-md transition-transform duration-300 group-hover:scale-105">
+                    <FaMusic />
+                  </div>
+
+                  {/* Title + author */}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[#063e60] font-semibold text-[13px] md:text-[15px] truncate">
+                      {aud?.title}
+                    </p>
+                    <p className="text-[#5a7a8c] text-[11px] md:text-[12px] truncate">
+                      {aud?.author}
+                    </p>
+                  </div>
+
+                  {/* Index badge */}
+                  <span className="hidden md:flex items-center justify-center w-7 h-7 rounded-full bg-[#f6fafd] text-[#23a1db] text-[11px] font-bold">
+                    {String(index + 2).padStart(2, "0")}
+                  </span>
+
+                  {/* Download button */}
+                  <button
+                    aria-label={`Download ${aud?.title}`}
+                    onClick={() => downloadAudio(aud?._id, aud?.title, aud?.author)}
+                    disabled={downloadingId === aud?._id}
+                    className="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg bg-[#f6fafd] text-[#063e60] text-[17px] transition-all duration-300 hover:bg-[#23a1db] hover:text-white active:scale-95 disabled:opacity-60 disabled:cursor-wait"
+                  >
+                    <LuDownloadCloud />
+                  </button>
                 </div>
+              ))}
+
+              {/* Empty state */}
+              {!loading && audios.length <= 1 && (
+                <p className="text-center text-[13px] text-[#5a7a8c] py-8">
+                  No older messages available yet.
+                </p>
+              )}
             </div>
-            ))}
+          )}
         </div>
 
-        <div className="w-[90%] bg-white py-[30px] relative">
-            <div className="w-full md:w-[70%]">
-                
-                    { loading ? (
-                        <div className="w-full fle xjustify-center items-center">
-                            <DatasIsaLoading />
-                        </div>
-                     ) : (
-                        <div className=" mt-[30px]">
-                            {audio && audio.slice(1).map((aud) => (
-                            <div key={aud?._id} className="w-full flex justify-between items-center border-[#848282fe] border-[1px] py- h-[60px]">
-                                <div className="w-[10%] flex justify-center bg-[#4c4b4bfe] h-full font-bold bg- py-3 items-center text-white">
-                                    <FaMusic />
-                                </div>
+        {/* Schedule card */}
+        <aside className="w-full lg:w-[32%]">
+          <div className="lg:sticky lg:top-[100px] rounded-2xl bg-gradient-to-br from-[#063e60] to-[#0b1a24] text-white p-6 md:p-7 shadow-[0_12px_40px_rgba(6,62,96,0.3)] relative overflow-hidden">
+            <div className="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-[#23a1db]/20 blur-2xl" />
 
-                                <h6 className="w-[80%] border-[1px border-white flex justify-center items-center h-full py-3 px-1 md:py-2 text-white bg-[#063e60] text-[10px] md:text-[13px] overflow-x-scrol md:">
-                                    {aud?.title} -- {aud?.author}
-                                </h6>
+            <h5 className="relative font-bold text-[19px] md:text-[22px] leading-snug mb-5">
+              Do Not Miss Our Next Service!!
+            </h5>
 
-                                <div className="w-[10%] border-[1px border-white flex justify-center items-center h-full py-3 bg-[#4c4b4bfe] cursor-pointer text-white" onClick={() => downloadAudio(aud?._id, aud?.title, aud?.author)}>
-                                    <LuDownloadCloud />
-                                </div>
-                            </div>
-                            ))}
-                        </div>
-                    )}
+            <div className="relative flex flex-col gap-4">
+              <div className="flex items-start gap-3 border-b border-white/10 pb-3">
+                <span className="w-2 h-2 rounded-full bg-[#23a1db] mt-2 shrink-0" />
+                <div>
+                  <p className="text-[13px] text-white/70">Sunday Service</p>
+                  <p className="text-[15px] font-bold text-[#b6f4d1]">08:00am (First Service)</p>
+                </div>
+              </div>
 
+              <div className="flex items-start gap-3 border-b border-white/10 pb-3">
+                <span className="w-2 h-2 rounded-full bg-[#23a1db] mt-2 shrink-0" />
+                <div>
+                  <p className="text-[13px] text-white/70">Sunday Service</p>
+                  <p className="text-[15px] font-bold text-[#b6f4d1]">10:00am (Second Service)</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <span className="w-2 h-2 rounded-full bg-[#23a1db] mt-2 shrink-0" />
+                <div>
+                  <p className="text-[13px] text-white/70">Wednesday: Midweek Service</p>
+                  <p className="text-[15px] font-bold text-[#b6f4d1]">5:00pm</p>
+                </div>
+              </div>
             </div>
-            
-            <div className="hidden lg:flex absolute w-[300px] h-[300px] bg-whit shadow-md right-0 top-[60px] border-[1px] border-gray-200 shadow-gray-400 flex-col justify-center items-center gap-3 p-4 bg-[#23a1db] text-white">
-                <h5 className="font-bold text-[20px] text-center text-[#fff]">Do Not Miss Our Next Service!!</h5>
+          </div>
+        </aside>
 
-                {/* <h6 className="text-[14px] text-center flex flex-col">Sunday School: <span className="text-[#b6f4d1]">9:30am</span></h6> */}
-                <h6 className="text-[14px] text-center flex flex-col font-bold">Sunday Service: <span className="text-[#b6f4d1]">08:00am (First Service)</span></h6>
-                <h6 className="text-[14px] text-center flex flex-col font-bold">Sunday Service: <span className="text-[#b6f4d1]">10:00am (Second Service)</span></h6>
-                <h6 className="text-[14px] text-center font-bold">Wednesday: Midweek Service: <span className="text-[#b6f4d1]">5:00pm</span></h6>
-            </div>
-        </div>
+      </div>
 
-        <hr className="w-[90%] border-[1px] border-gray-200 mt-[30px]" />
-    </div>
-  )
+    </section>
+  );
 }
 
-export default AllSermon
+export default AllSermon;

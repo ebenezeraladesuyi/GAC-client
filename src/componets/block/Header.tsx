@@ -3,7 +3,6 @@ import logo from "../../assets/images/logo/grace-logo.png";
 import { HiMenuAlt3 } from "react-icons/hi";
 import { MdClose } from "react-icons/md";
 import { NavLink } from 'react-router-dom';
-// import { Link } from "react-scroll";
 
 const Header = () => {
 
@@ -13,161 +12,129 @@ const Header = () => {
         setDropdown(!dropdown)
     }
 
-  return (
-    <div className={`w-full h-[75px] lg:h-[130px flex lg:justify-center items-center shadow-m font-pop fixed z-40 bg-[#ffffff] text-white  lg:shadow-md `}>
-        <div className="w-[90%] h-full flex flex-co justify-between items-center  ml-[20px] lg:ml-0">
+    // Close the mobile menu when a link is clicked
+    const closeDropdown = () => setDropdown(false)
 
-            {/* <div className='hidden w-[100%] h-full lg:flex justify-between items-center'>
+    const navItems = [
+        { to: "/", label: "Home" },
+        { to: "/aboutus", label: "About Us" },
+        { to: "/sermons", label: "Messages" },
+        { to: "/gallery", label: "Gallery" },
+        { to: "/payonline", label: "Give Online" },
+        { to: "/contact", label: "Contact Us" },
+    ];
 
-                <div className='p-2 rounded-md bg-white shadow-md w-[50px] md:[70px] z-40'>
-                    <img className="w-full " src={logo} alt="W2H-logo" />
-                </div>
+    return (
+        <header className="w-full h-[75px] lg:h-[90px] fixed top-0 z-40 font-pop bg-white/90 backdrop-blur-md shadow-[0_2px_20px_rgba(6,62,96,0.08)] border-b border-[#063e60]/5">
+            <div className="w-[90%] max-w-7xl h-full mx-auto flex justify-between items-center">
 
-            </div> */}
+                {/* Logo */}
+                <NavLink to='/' onClick={closeDropdown} className="flex items-center">
+                    <div className="p-1 rounded-md w-[100px] md:w-[110px] transition-transform duration-300 hover:scale-105">
+                        <img className="w-full" src={logo} alt="Grace Access Church logo" />
+                    </div>
+                </NavLink>
 
-            {/* <div className='flex justify-between items-center w-full'> */}
-            <NavLink to='/'>
-                <div className='lg:hidde p-1 rounded-md shadow-m w-[100px md: w-[110px] z-40 h- py-0'>
-                    <img className="w-full  " src={logo} alt="W2H-logo" />
-                    {/* <h5 className='text-black font-bold'>GAC</h5> */}
-                </div>
-            </NavLink>
+                {/* Desktop nav */}
+                <nav className="hidden lg:flex items-center gap-6">
+                    {navItems.map((item) => (
+                        <NavLink key={item.to} to={item.to}>
+                            {({ isActive }) => (
+                                <span
+                                    className={`relative cursor-pointer font-semibold text-[15px] transition-colors duration-300 ease-in-out
+                                        ${isActive ? 'text-[#23a1db]' : 'text-[#063e60] hover:text-[#23a1db]'}
+                                    `}
+                                >
+                                    {item.label}
+                                    {/* Active / hover underline */}
+                                    <span
+                                        className={`absolute left-0 -bottom-1 h-[2px] bg-[#23a1db] rounded-full transition-all duration-300
+                                            ${isActive ? 'w-full' : 'w-0 group-hover:w-full'}
+                                        `}
+                                    />
+                                </span>
+                            )}
+                        </NavLink>
+                    ))}
 
-            {/* <div className='hidden lg:flex p-2 px-6 rounded-md bg-white shadow-md text-[20px] text-black gap-6'>
-                <a className='decoration- cursor-pointer text-black '><FaSquareFacebook /></a>
-                <a className='decoration-non cursor-pointer text-black '><FaTwitterSquare /></a>
-                <a className='decoration-non cursor-pointer text-black '><FaLinkedin /></a>
-                <a className='decoration-non cursor-pointer text-black '><FaSquareInstagram /></a>
-            </div> */}
-
-            {/* <h4 className='text-[17px] z-50 shadow-md text-white bg-opacity-40 rounded-[30px] relative p-1 px-3 rounded-m bg-black'>DanWilliams Consult</h4> */}
-
-            <div className='lg:bg-white lg:bg-opacity-4 rounded-[30px] lg:shadow-m p-3'>
-                <li className="hidden lg:flex items-center gap-5 text-[15px] transition-all duration-500 ease-in-out">
-                    <NavLink to="/">
-                        <ol className='text-[#063e60] hover:text-[#23a1db] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>Home</ol>
-                    </NavLink>
-
-                    
-                    <NavLink to="/aboutus">
-                        <ol className='text-[#063e60] hover:text-[#23a1db] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>About Us</ol>
-                    </NavLink>
-
-                    {/* <Link offset={-100} smooth={true} duration={500} to="services"> */}
-                    <NavLink to='/sermons'>
-                        <ol className='text-[#063e60] hover:text-[#23a1db] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>Messages</ol>
-                    </NavLink>
-
-                    <NavLink to='/gallery'>
-                        <ol className='text-[#063e60] hover:text-[#23a1db] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>Gallery</ol>
-                    </NavLink>
-
-                    <NavLink to='/payonline'>
-                        <ol className='text-[#063e60] hover:text-[#23a1db] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>Give Online</ol>
-                    </NavLink>
-
-                    {/* <Link offset={-100} smooth={true} duration={500} to="contact"> */}
-                    <NavLink to='/contact'>
-                        <ol className='text-[#063e60] hover:text-[#23a1db] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>Contact Us</ol>
-                    </NavLink>
-                    
-                    <a href="https://www.taami.com.ng">
-                        <ol className='text-[#063e60] hover:text-[#23a1db] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>TAAMI</ol>
+                    <a href="https://www.taami.com.ng" target="_blank" rel="noopener noreferrer">
+                        <span className='text-[#063e60] hover:text-[#23a1db] cursor-pointer font-semibold text-[15px] transition-all duration-300 ease-in-out'>
+                            TAAMI
+                        </span>
                     </a>
 
                     <NavLink to="/becomeamember">
-                        <button className=' px-4 py-3 bg-[#23a1db] border-none hover:bg-[#063e60] text-white font-semibold animate-puls ml-[50px] rounded-[60px] transition-all duration-300 ease-in-out hover:px- hover:py-'>
+                        <button className='px-5 py-2.5 bg-[#23a1db] hover:bg-[#063e60] text-white font-semibold text-[15px] rounded-full shadow-[0_6px_20px_rgba(35,161,219,0.3)] hover:shadow-[0_8px_28px_rgba(6,62,96,0.35)] transition-all duration-300 ease-in-out hover:-translate-y-0.5 active:translate-y-0'>
                             Become A Member
                         </button>
                     </NavLink>
-                </li>
+                </nav>
 
-                
-
-            { dropdown ?
-                // <div className="lg:hidden text-[22px] cursor-pointer  ml-[6px] shadow-md text-[#23a1db] relative z-50 p-1 rounded-md bg-white" onClick={showDropdown}>
-                //     <MdClose /> 
-                // </div>
-                null
-            :
-                <div className="lg:hidden text-[22px] cursor-pointer text-[#23a1db] shadow-md bg-white p-1 rounded-md ml-[6px] relative z-50" onClick={showDropdown}>
-                    <HiMenuAlt3 /> 
-                </div>
-            }
-
+                {/* Mobile menu button */}
+                <button
+                    aria-label={dropdown ? "Close menu" : "Open menu"}
+                    className="lg:hidden text-[24px] cursor-pointer text-[#23a1db] bg-white shadow-md p-1.5 rounded-md relative z-50 transition-transform duration-300 active:scale-95"
+                    onClick={showDropdown}
+                >
+                    {dropdown ? <MdClose /> : <HiMenuAlt3 />}
+                </button>
             </div>
-            {/* </div> */}
 
-        </div>
+            {/* Mobile drawer */}
+            <div
+                className={`lg:hidden fixed top-0 right-0 h-screen w-[80%] max-w-[320px] bg-gradient-to-b from-[#063e60] to-[#0a527c] shadow-2xl z-30 transition-transform duration-300 ease-in-out
+                    ${dropdown ? 'translate-x-0' : 'translate-x-full'}
+                `}
+            >
+                {/* Close button inside drawer */}
+                <button
+                    aria-label="Close menu"
+                    className="absolute right-4 top-5 text-[22px] text-[#23a1db] bg-white p-1.5 rounded-md shadow-md transition-transform duration-300 active:scale-95"
+                    onClick={closeDropdown}
+                >
+                    <MdClose />
+                </button>
 
-        {/* {
-            dropdown ? */}
-
-            <div className={` ${dropdown ? 'transform translate-y-0' : 'transform -translate-x-full'} lg:hidden w-[80%] h-[100vh] absolute bg-whit backdrop-blur-m bg-[#063e60] bg-opacity-6 top-0 transition-all ease-in-out z-30 duration-300relative`} onClick={showDropdown}>
-
-                <div className="lg:hidden text-[22px] cursor-pointer  ml-[6px] shadow-md text-[#23a1db]  z-50 p-1 rounded-md bg-white absolute right-[15px] top-[25px]" onClick={showDropdown}>
-                    <MdClose /> 
-                </div>
-
-                <div className="w-full h-[320px]  flex flex-col pl-[15px] sm:pl-[35px] pt-[25px] text-[13px] gap-4 text-[#1f2035] top-[70px] absolute ">
-                    {/* <li className="lg:flex items-center gap-5 text-[16px]"> */}
-                        <NavLink to="/">
-                            <ol className='text-white hover:text-[#eedfb0] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>Home</ol>
+                <div className="flex flex-col gap-5 pt-[90px] px-7 text-[15px]">
+                    {navItems.map((item) => (
+                        <NavLink key={item.to} to={item.to} onClick={closeDropdown}>
+                            {({ isActive }) => (
+                                <span
+                                    className={`block cursor-pointer font-semibold transition-colors duration-300 ease-in-out border-l-2 pl-3
+                                        ${isActive
+                                            ? 'text-[#23a1db] border-[#23a1db]'
+                                            : 'text-white hover:text-[#23a1db] border-transparent'}
+                                    `}
+                                >
+                                    {item.label}
+                                </span>
+                            )}
                         </NavLink>
+                    ))}
 
-                        <NavLink to="/aboutus">
-                            <ol className='text-white  hover:text-[#eedfb0] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>About Us</ol>
-                        </NavLink>
+                    <a href="https://www.taami.com.ng" target="_blank" rel="noopener noreferrer" onClick={closeDropdown}>
+                        <span className='block text-white hover:text-[#23a1db] cursor-pointer font-semibold transition-all duration-300 ease-in-out border-l-2 border-transparent pl-3'>
+                            TAAMI
+                        </span>
+                    </a>
 
-                        {/* <Link  offset={-100} smooth={true} duration={500} to="services"> */}
-                        <NavLink to='/sermons'>
-                            <ol className='text-white  hover:text-[#eedfb0] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>Messages</ol>
-                        </NavLink>
-
-                        <NavLink to='/gallery'>
-                            <ol className='text-white  hover:text-[#eedfb0] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>Gallery</ol>
-                        </NavLink>
-
-                        <NavLink to='/payonline'>
-                            <ol className='text-white  hover:text-[#eedfb0] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>Give Online</ol>
-                        </NavLink>
-
-                        {/* <Link offset={-100} smooth={true} duration={500} to="contact"> */}
-                        <NavLink to='/contact'>
-                            <ol className='text-white  hover:text-[#eedfb0s] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>Contact Us</ol>
-                        </NavLink>
-
-                        <a href="https://www.taami.com.ng">
-                            <ol className='text-white  hover:text-[#eedfb0] cursor-pointer font-semibold transition-all duration-300 ease-in-out'>TAAMI</ol>
-                        </a>
-
-                        <NavLink to="/becomeamember">
-                            <button className='w-[150px bg-[#80c41c] border-none hover:bg-[#3d82b3] text-white font-semibold animate-pulse  rounded-[60px]'>
-                                Become A Member
-                            </button>
-                        </NavLink>
-                    {/* </li> */}
+                    <NavLink to="/becomeamember" onClick={closeDropdown} className="mt-2">
+                        <button className='w-full py-3 bg-[#23a1db] hover:bg-[#80c41c] text-white font-semibold rounded-full shadow-lg transition-all duration-300 ease-in-out active:scale-[0.98]'>
+                            Become A Member
+                        </button>
+                    </NavLink>
                 </div>
             </div>
 
-            {/* :
-                null
-        } */}
-
-                    {/* <div className="flex items-center mt-[12px] animate-pulse text-[var(--accent)]">
-                      <motion.button
-                        animate={{ x: 10 }}
-                        transition={{ ease: "easeOut", duration: 2 }}
-                        className="w-[150px] h-[45px]  rounded-md text-[20px]  border border-[#12C5E4]  dark:text-[#12C5E4]"
-                      >
-                        Contact Me
-                      </motion.button>
-                    </div> */}
-    </div>
-  )
+            {/* Backdrop when drawer is open */}
+            {dropdown && (
+                <div
+                    className="lg:hidden fixed inset-0 bg-black/40 backdrop-blur-sm z-20"
+                    onClick={closeDropdown}
+                />
+            )}
+        </header>
+    );
 }
 
 export default Header;
-
-// #80c41c
-// #3d82b3

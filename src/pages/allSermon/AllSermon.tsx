@@ -76,6 +76,8 @@ const AllSermon = () => {
 
   // Guarantee an array even if state was somehow set to undefined
   const audios = Array.isArray(audio) ? audio : [];
+  const featured = audios.slice(0, 1);
+  const rest = audios.slice(1);
 
   return (
     <section className="w-full bg-[#f6fafd] flex flex-col items-center font-pop">
@@ -86,7 +88,29 @@ const AllSermon = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/30" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(0,0,0,0.35)_100%)]" />
 
-        {audios.slice(0, 1).map((aud) => (
+        {/* Hero loading state */}
+        {loading && (
+          <div className="relative z-10 w-full flex flex-col items-center justify-center gap-4 py-16">
+            <DatasIsaLoading />
+            <p className="text-[13px] md:text-[15px] text-white/70 font-medium">
+              Loading latest message...
+            </p>
+          </div>
+        )}
+
+        {/* Hero empty state (API returned nothing) */}
+        {!loading && featured.length === 0 && (
+          <div className="relative z-10 w-[90%] max-w-6xl flex flex-col items-center justify-center gap-3 py-16 text-center">
+            <span className="text-[#23a1db] text-[40px]"><PiFileAudio /></span>
+            <h3 className="font-bold text-[20px] md:text-[26px]">No messages yet</h3>
+            <p className="text-[13px] md:text-[15px] text-white/70">
+              Check back soon — new messages will appear here.
+            </p>
+          </div>
+        )}
+
+        {/* Featured sermon */}
+        {!loading && featured.map((aud) => (
           <div key={aud?._id} className="relative z-10 w-[90%] max-w-6xl flex flex-col items-center md:items-start gap-5">
 
             {/* Eyebrow */}
@@ -97,21 +121,13 @@ const AllSermon = () => {
             {/* Title */}
             <h1 className="font-bold text-[24px] md:text-[34px] lg:text-[44px] leading-tight flex items-center gap-3 text-center md:text-left">
               <span className="text-[#23a1db] shrink-0"><PiFileAudio /></span>
-              {loading ? (
-                <span className="w-full flex justify-center"><DatasIsaLoading /></span>
-              ) : (
-                <span>{aud?.title}</span>
-              )}
+              <span>{aud?.title}</span>
             </h1>
 
             {/* Author */}
             <h2 className="text-[16px] md:text-[20px] lg:text-[22px] flex items-center gap-2 text-[#d5ebf6] border-b border-white/25 px-2 pb-1.5">
               <IoIosPerson />
-              {loading ? (
-                <span><DatasIsaLoading /></span>
-              ) : (
-                <span>{aud?.author}</span>
-              )}
+              <span>{aud?.author}</span>
             </h2>
 
             {/* Location + download row */}
@@ -153,17 +169,18 @@ const AllSermon = () => {
               </h3>
             </div>
             <span className="text-[12px] text-[#5a7a8c] font-medium">
-              {audios.length > 1 ? `${audios.length - 1} messages` : ""}
+              {rest.length > 0 ? `${rest.length} messages` : ""}
             </span>
           </div>
 
           {loading ? (
-            <div className="w-full flex justify-center items-center py-10">
+            <div className="w-full flex flex-col justify-center items-center gap-3 py-10">
               <DatasIsaLoading />
+              <p className="text-[13px] text-[#5a7a8c] font-medium">Loading messages...</p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              {audios.slice(1).map((aud, index) => (
+              {rest.map((aud, index) => (
                 <div
                   key={aud?._id}
                   className="group w-full flex items-center gap-3 bg-white rounded-xl shadow-[0_4px_20px_rgba(6,62,96,0.06)] border border-[#063e60]/5 p-3 transition-all duration-300 hover:shadow-[0_8px_28px_rgba(35,161,219,0.18)] hover:-translate-y-0.5"
@@ -200,8 +217,8 @@ const AllSermon = () => {
                 </div>
               ))}
 
-              {/* Empty state */}
-              {!loading && audios.length <= 1 && (
+              {/* Empty state for the archive list */}
+              {rest.length === 0 && (
                 <p className="text-center text-[13px] text-[#5a7a8c] py-8">
                   No older messages available yet.
                 </p>
